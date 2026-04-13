@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Linktree</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="profile">
+                <h1 id="siteTitle">My Linktree</h1>
+                <p id="siteSubtitle">Linktree</p>
+            </div>
+            <a href="/login" class="admin-btn"><i class="fas fa-lock"></i> Admin</a>
+        </div>
+
+        <!-- Links Grid -->
+        <div class="links-grid" id="linksContainer">
+            <p style="grid-column: 1/-1; text-align: center; color: #888; padding: 40px;">Loading links...</p>
+        </div>
+    </div>
+
+    <script>
+        // Fetch site settings
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+                
+                if (data && !data.error) {
+                    document.getElementById('siteTitle').innerText = data.site_title || 'My Linktree';
+                    document.getElementById('siteSubtitle').innerText = data.site_subtitle || 'Linktree';
+                    document.title = `${data.site_title} | ${data.site_subtitle}`;
+                    
+                    if (data.logo_url) {
+                        const logo = document.getElementById('siteLogo');
+                        const container = document.getElementById('siteLogoContainer');
+                        logo.src = data.logo_url;
+                        container.style.display = 'block';
+                        
+                        // Set favicon
+                        let favicon = document.querySelector("link[rel~='icon']");
+                        if (!favicon) {
+                            favicon = document.createElement('link');
+                            favicon.rel = 'icon';
+                            document.getElementsByTagName('head')[0].appendChild(favicon);
+                        }
+                        favicon.href = data.logo_url;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+        
+        // Fetch links from API
+        async function loadLinks() {
+            try {
+                const response = await fetch('/api/links');
+                const links = await response.json();
+                
+                const container = document.getElementById('linksContainer');
+                container.innerHTML = '';
+                
+                if (links.length === 0) {
+                    container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #888; padding: 40px;">No links yet</p>';
+                    return;
+                }
+                
+                links.forEach(link => {
+                    const card = document.createElement('a');
+                    card.href = link.url || '#';
+                    card.className = 'card';
+                    card.style.cssText = `--card-bg: ${link.card_bg}; --icon-color: ${link.icon_color};`;
+                    card.target = link.url ? '_blank' : '_self';
+                    
+                    const isImageUrl = link.icon && (link.icon.startsWith('http') || link.icon.startsWith('/') || link.icon.includes('.'));
+                    
+                    const visual = document.createElement('div');
+                    visual.className = 'card-visual';
+                    
+                    if (isImageUrl) {
+                        const img = document.createElement('img');
+                        img.src = link.icon;
+                        img.style.width = '24px';
+                        img.style.height = '24px';
+                        img.style.objectFit = 'contain';
+                        visual.appendChild(img);
+                    } else {
+                        const icon = document.createElement('i');
+                        icon.className = link.icon || 'fas fa-link';
+                        visual.appendChild(icon);
+                    }
+                    
+                    const text = document.createElement('div');
+                    text.className = 'card-text';
+                    
+                    const title = document.createElement('h3');
+                    title.textContent = link.title;
+                    
+                    const desc = document.createElement('p');
+                    desc.textContent = link.description || '';
+                    
+                    text.appendChild(title);
+                    text.appendChild(desc);
+                    
+                    card.appendChild(visual);
+                    card.appendChild(text);
+                    
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading links:', error);
+                document.getElementById('linksContainer').innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #f66; padding: 40px;">Error loading links</p>';
+            }
+        }
+        
+        // Load links and settings on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLinks();
+            loadSettings();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - My Linktree</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'Inter', 'San Francisco', 'Geist', sans-serif;
+            color: #FFFFFF;
+        }
+        
+        .navbar {
+            background-color: #111111;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222222;
+        }
+        
+        .navbar h1 {
+            font-size: 20px;
+        }
+        
+        .navbar a {
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar a:hover {
+            background-color: #222222;
+        }
+        
+        .logout {
+            background-color: #ff6b6b;
+            color: #FFFFFF;
+        }
+        
+        .logout:hover {
+            background-color: #ff5252;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        
+        .section-title {
+            font-size: 28px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .add-link-section {
+            background-color: #111111;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid #222222;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #FFFFFF;
+        }
+        
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            padding: 12px;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            background-color: #000000;
+            color: #FFFFFF;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #1DA1F2;
+            background-color: #0a0a0a;
+        }
+        
+        textarea {
+            resize: vertical;
+            font-family: inherit;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #1DA1F2;
+            color: #FFFFFF;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a91da;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: #ff6b6b;
+            color: #FFFFFF;
+        }
+        
+        .btn-danger:hover {
+            background-color: #ff5252;
+        }
+        
+        .links-list {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .link-card {
+            background-color: #111111;
+            border: 1px solid #222222;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .link-card:hover {
+            border-color: #333333;
+        }
+        
+        .link-info {
+            flex: 1;
+        }
+        
+        .link-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #FFFFFF;
+        }
+        
+        .link-details {
+            font-size: 13px;
+            color: #888888;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background-color: #1DA1F2;
+            color: #FFFFFF;
+        }
+        
+        .btn-edit:hover {
+            background-color: #1a91da;
+        }
+        
+        .btn-delete {
+            background-color: #ff6b6b;
+            color: #FFFFFF;
+        }
+        
+        .btn-delete:hover {
+            background-color: #ff5252;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: #111111;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid #222222;
+        }
+        
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #888888;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.3s ease;
+        }
+        
+        .close:hover {
+            color: #FFFFFF;
+        }
+        
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+        
+        .btn-cancel {
+            background-color: #333333;
+            color: #FFFFFF;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #444444;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888888;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+        
+        .success-message {
+            background-color: #1a3a1a;
+            color: #6bff6b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 3px solid #6bff6b;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+
+        /* Quick Add Styles */
+        .quick-add-container {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .quick-add-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 12px;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .quick-add-input:focus {
+            border-color: #1DA1F2;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(29, 161, 242, 0.1);
+        }
+
+        .fetching-badge {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1DA1F2;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .fetching-badge.show {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .metadata-preview {
+            display: none;
+            grid-template-columns: auto 1fr;
+            gap: 20px;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 16px;
+            border: 1px solid #333;
+        }
+
+        .metadata-preview.show {
+            display: grid;
+        }
+
+        .preview-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: #222;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .preview-icon-wrapper img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .preview-icon-wrapper i {
+            font-size: 24px;
+        }
+
+        .preview-info h4 {
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .preview-info p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .hidden-fields {
+            display: none;
+        }
+
+        .hidden-fields.show {
+            display: grid;
+            margin-top: 20px;
+        }
+
+        .loader {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Drag and Drop Styles */
+        .drag-handle {
+            cursor: grab;
+            color: #444;
+            padding-right: 20px;
+            display: flex;
+            align-items: center;
+            transition: color 0.3s ease;
+        }
+
+        .drag-handle:hover {
+            color: #1DA1F2;
+        }
+
+        .link-card.sortable-ghost {
+            opacity: 0.4;
+            background: #222;
+        }
+
+        /* Settings Section Styles */
+        .settings-section {
+            display: none;
+            background-color: #111111;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid #222222;
+        }
+
+        .settings-section.show {
+            display: block;
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: #222;
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .container {
+                padding: 24px 15px;
+            }
+
+            .section-title {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .link-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .link-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .add-link-section, .settings-section {
+                padding: 20px 15px;
+            }
+
+            .settings-tabs {
+                overflow-x: auto;
+                padding-bottom: 5px;
+                gap: 10px;
+            }
+
+            .tab-btn {
+                padding: 8px 12px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .link-actions {
+                flex-direction: column;
+            }
+
+            .btn-small {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1><i class="fas fa-link"></i> Admin Panel</h1>
+        <div>
+            <a href="/" target="_blank">← Preview</a>
+            <a href="#" onclick="toggleSettings()"><i class="fas fa-cog"></i> Settings</a>
+            <a href="/logout" class="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="add-link-section">
+            <div class="quick-add-container">
+                <input type="url" id="quickUrl" class="quick-add-input" placeholder="Paste link here to auto-fill (e.g., https://github.com/...)" oninput="handleUrlPaste(this.value)">
+                <div class="fetching-badge" id="fetchingBadge">
+                    <span class="loader"></span> Fetching details...
+                </div>
+            </div>
+
+            <div class="metadata-preview" id="metadataPreview">
+                <div class="preview-icon-wrapper" id="previewIconWrapper">
+                    <i class="fas fa-link"></i>
+                </div>
+                <div class="preview-info">
+                    <h4 id="previewTitle">Link Title</h4>
+                    <p id="previewDesc">Description will appear here...</p>
+                </div>
+            </div>
+
+            <div class="hidden-fields" id="advancedFields">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="title">Title *</label>
+                        <input type="text" id="title" placeholder="e.g., GitHub">
+                    </div>
+                    <div class="form-group">
+                        <label for="url">URL *</label>
+                        <input type="url" id="url" placeholder="https://github.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label for="icon">Icon/Logo *</label>
+                        <input type="text" id="icon" placeholder="fab fa-github or image URL">
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" placeholder="My GitHub profile">
+                    </div>
+                    <div class="form-group">
+                        <label for="cardBg">Background *</label>
+                        <input type="text" id="cardBg" value="#111111" placeholder="#1DA1F2 or gradient">
+                    </div>
+                    <div class="form-group">
+                        <label for="iconColor">Icon Color *</label>
+                        <input type="text" id="iconColor" value="#FFFFFF" placeholder="#FFFFFF">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="addLink()">
+                    <i class="fas fa-plus"></i> Confirm & Add Link
+                </button>
+            </div>
+        </div>
+
+        <div class="settings-section" id="settingsSection">
+            <div class="section-title">
+                <i class="fas fa-cog"></i> Site Settings
+            </div>
+            
+            <div class="settings-tabs">
+                <button class="tab-btn active" onclick="switchTab('branding')">Branding</button>
+                <button class="tab-btn" onclick="switchTab('security')">Security</button>
+            </div>
+
+            <div id="brandingTab" class="settings-content">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Site Title</label>
+                        <input type="text" id="siteTitle" placeholder="e.g., My Portfolio">
+                    </div>
+                    <div class="form-group">
+                        <label>Site Subtitle</label>
+                        <input type="text" id="siteSubtitle" placeholder="e.g., Developer & Designer">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> Save Branding
+                </button>
+            </div>
+
+            <div id="securityTab" class="settings-content" style="display: none;">
+                <div class="form-group" style="max-width: 400px; margin-bottom: 20px;">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                </div>
+                <button class="btn btn-danger" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Update Password
+                </button>
+            </div>
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+        
+        <div class="section-title">
+            <i class="fas fa-list"></i> Your Links
+        </div>
+        
+        <div class="links-list" id="linksList">
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No links yet. Add your first link above!</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Edit Link</span>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <form class="modal-form" onsubmit="saveLink(event)">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="editTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="url" id="editUrl" required>
+                </div>
+                <div class="form-group">
+                    <label>Icon</label>
+                    <input type="text" id="editIcon" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="editDescription">
+                </div>
+                <div class="form-group">
+                    <label>Background</label>
+                    <input type="text" id="editCardBg" required>
+                </div>
+                <div class="form-group">
+                    <label>Icon Color</label>
+                    <input type="text" id="editIconColor" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let currentEditId = null;
+        
+        function showSuccess(message) {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = message;
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+        
+        async function loadLinks() {
+            try {
+                const response = await fetch('/api/links');
+                const links = await response.json();
+                
+                const list = document.getElementById('linksList');
+                
+                if (links.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No links yet. Add your first link above!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                list.innerHTML = '';
+                links.forEach(link => {
+                    const card = document.createElement('div');
+                    card.className = 'link-card';
+                    card.dataset.id = link.id;
+                    
+                    const isImageUrl = link.icon && (link.icon.startsWith('http') || link.icon.startsWith('/') || link.icon.includes('.'));
+                    
+                    let iconHtml = '';
+                    if (isImageUrl) {
+                        iconHtml = `<img src="${link.icon}" style="width: 24px; height: 24px; object-fit: contain; border-radius: 4px;">`;
+                    } else {
+                        const iconClass = link.icon || 'fas fa-link';
+                        iconHtml = `<i class="${iconClass}"></i>`;
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="drag-handle">
+                            <i class="fas fa-grip-vertical"></i>
+                        </div>
+                        <div class="link-info">
+                            <div class="link-title"></div>
+                            <div class="link-details">
+                                <span class="url-detail"><strong>URL:</strong> </span>
+                                <span class="icon-detail"><strong>Icon:</strong> </span>
+                            </div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="btn btn-small btn-edit" onclick="editLink(${link.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-small btn-delete" onclick="deleteLink(${link.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Safely insert user content
+                    const titleDiv = card.querySelector('.link-title');
+                    titleDiv.innerHTML = iconHtml; // Structure is controlled
+                    const titleText = document.createTextNode(` ${link.title}`);
+                    titleDiv.appendChild(titleText);
+                    
+                    const urlSpan = card.querySelector('.url-detail');
+                    const urlText = document.createTextNode(link.url);
+                    urlSpan.appendChild(urlText);
+                    
+                    const iconSpan = card.querySelector('.icon-detail');
+                    const iconText = document.createTextNode(link.icon);
+                    iconSpan.appendChild(iconText);
+                    
+                    list.appendChild(card);
+                });
+
+                // Initialize Sortable
+                new Sortable(list, {
+                    handle: '.drag-handle',
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onEnd: async function() {
+                        const order = Array.from(document.querySelectorAll('.link-card')).map(card => card.dataset.id);
+                        try {
+                            const response = await fetch('/api/links/reorder', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ order })
+                            });
+                            if (response.ok) {
+                                showSuccess('✓ Order updated successfully!');
+                            }
+                        } catch (error) {
+                            console.error('Error reordering links:', error);
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading links:', error);
+            }
+        }
+        
+        let fetchTimeout = null;
+        async function handleUrlPaste(url) {
+            if (!url || !url.includes('.')) return;
+            
+            clearTimeout(fetchTimeout);
+            fetchTimeout = setTimeout(async () => {
+                const badge = document.getElementById('fetchingBadge');
+                badge.classList.add('show');
+                
+                try {
+                    const response = await fetch(`/api/fetch-metadata?url=${encodeURIComponent(url)}`);
+                    const data = await response.json();
+                    
+                    if (data && !data.error) {
+                        // Populate hidden fields
+                        document.getElementById('title').value = data.title || '';
+                        document.getElementById('url').value = url;
+                        document.getElementById('icon').value = data.icon || '';
+                        document.getElementById('description').value = data.description || '';
+                        
+                        // Show preview
+                        document.getElementById('previewTitle').innerText = data.title || 'Link Title';
+                        document.getElementById('previewDesc').innerText = data.description || 'No description found';
+                        
+                        const iconWrapper = document.getElementById('previewIconWrapper');
+                        if (data.icon) {
+                            iconWrapper.innerHTML = `<img src="${data.icon}">`;
+                        } else {
+                            iconWrapper.innerHTML = `<i class="fas fa-link"></i>`;
+                        }
+                        
+                        document.getElementById('metadataPreview').classList.add('show');
+                        document.getElementById('advancedFields').classList.add('show');
+                    }
+                } catch (error) {
+                    console.error('Error fetching metadata:', error);
+                } finally {
+                    badge.classList.remove('show');
+                }
+            }, 500);
+        }
+
+        async function addLink() {
+            const title = document.getElementById('title').value;
+            const url = document.getElementById('url').value;
+            const icon = document.getElementById('icon').value;
+            const description = document.getElementById('description').value;
+            const cardBg = document.getElementById('cardBg').value;
+            const iconColor = document.getElementById('iconColor').value;
+            
+            if (!title || !url || !icon || !cardBg || !iconColor) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/links', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title, url, icon, description,
+                        card_bg: cardBg,
+                        icon_color: iconColor
+                    })
+                });
+                
+                if (response.ok) {
+                    // Reset everything
+                    document.getElementById('quickUrl').value = '';
+                    document.getElementById('title').value = '';
+                    document.getElementById('url').value = '';
+                    document.getElementById('icon').value = '';
+                    document.getElementById('description').value = '';
+                    document.getElementById('cardBg').value = '#111111';
+                    document.getElementById('iconColor').value = '#FFFFFF';
+                    
+                    document.getElementById('metadataPreview').classList.remove('show');
+                    document.getElementById('advancedFields').classList.remove('show');
+                    
+                    showSuccess('✓ Link added successfully!');
+                    loadLinks();
+                }
+            } catch (error) {
+                console.error('Error adding link:', error);
+                alert('Error adding link');
+            }
+        }
+        
+        async function deleteLink(id) {
+            if (!confirm('Are you sure you want to delete this link?')) return;
+            
+            try {
+                const response = await fetch(`/api/links/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    showSuccess('✓ Link deleted!');
+                    loadLinks();
+                }
+            } catch (error) {
+                console.error('Error deleting link:', error);
+            }
+        }
+        
+        function editLink(id) {
+            // Find the link data from the current list
+            fetch('/api/links')
+                .then(r => r.json())
+                .then(links => {
+                    const link = links.find(l => l.id === id);
+                    if (link) {
+                        currentEditId = id;
+                        document.getElementById('editTitle').value = link.title;
+                        document.getElementById('editUrl').value = link.url;
+                        document.getElementById('editIcon').value = link.icon;
+                        document.getElementById('editDescription').value = link.description;
+                        document.getElementById('editCardBg').value = link.card_bg;
+                        document.getElementById('editIconColor').value = link.icon_color;
+                        document.getElementById('editModal').classList.add('show');
+                    }
+                });
+        }
+        
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('show');
+            currentEditId = null;
+        }
+        
+        async function saveLink(event) {
+            event.preventDefault();
+            
+            try {
+                const response = await fetch(`/api/links/${currentEditId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: document.getElementById('editTitle').value,
+                        url: document.getElementById('editUrl').value,
+                        icon: document.getElementById('editIcon').value,
+                        description: document.getElementById('editDescription').value,
+                        card_bg: document.getElementById('editCardBg').value,
+                        icon_color: document.getElementById('editIconColor').value
+                    })
+                });
+                
+                if (response.ok) {
+                    closeModal();
+                    showSuccess('✓ Link updated!');
+                    loadLinks();
+                }
+            } catch (error) {
+                console.error('Error updating link:', error);
+                alert('Error updating link');
+            }
+        }
+        
+        // Settings Functions
+        function toggleSettings() {
+            const section = document.getElementById('settingsSection');
+            section.classList.toggle('show');
+            if (section.classList.contains('show')) {
+                loadSettings();
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.settings-content').forEach(content => content.style.display = 'none');
+            
+            if (tab === 'branding') {
+                document.getElementById('brandingTab').style.display = 'block';
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            } else {
+                document.getElementById('securityTab').style.display = 'block';
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+                
+                if (data && !data.error) {
+                    document.getElementById('siteTitle').value = data.site_title || '';
+                    document.getElementById('siteSubtitle').value = data.site_subtitle || '';
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+
+        async function saveSettings() {
+            const site_title = document.getElementById('siteTitle').value;
+            const site_subtitle = document.getElementById('siteSubtitle').value;
+            
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ site_title, site_subtitle })
+                });
+                
+                if (response.ok) {
+                    showSuccess('✓ Site settings updated!');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+            }
+        }
+
+        async function changePassword() {
+            const new_password = document.getElementById('newPassword').value;
+            
+            if (!new_password) {
+                alert('Please enter a new password');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to change your password?')) return;
+            
+            try {
+                const response = await fetch('/api/admin/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_password })
+                });
+                
+                if (response.ok) {
+                    document.getElementById('newPassword').value = '';
+                    showSuccess('✓ Password updated successfully!');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Load links and settings on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLinks();
+            loadSettings();
+        });
+    </script>
+</body>
+</html>

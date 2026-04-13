@@ -1,0 +1,272 @@
+/* ============================================
+   GLOBAL STYLES
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000000;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        'Inter', 'San Francisco', 'Geist', sans-serif;
+    color: #FFFFFF;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   CONTAINER & LAYOUT
+   ============================================ */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px;
+}
+
+/* ============================================
+   HEADER SECTION
+   ============================================ */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 80px;
+}
+
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.header h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.header p {
+    font-size: 16px;
+    color: #888888;
+    font-weight: 400;
+    margin: 0;
+}
+
+.admin-btn {
+    background-color: #1DA1F2;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-btn:hover {
+    background-color: #1a91da;
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   GRID SYSTEM
+   ============================================ */
+
+.links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 48px;
+    width: 100%;
+}
+
+/* Desktop: 3 columns */
+@media (min-width: 1024px) {
+    .links-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 48px;
+    }
+}
+
+/* Tablet: 2 columns */
+@media (max-width: 1023px) {
+    .links-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 36px;
+    }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 640px) {
+    .links-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+}
+
+/* ============================================
+   CARD COMPONENT
+   ============================================ */
+
+.card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+}
+
+/* ============================================
+   CARD VISUAL BLOCK (UPPER)
+   ============================================ */
+
+.card-visual {
+    width: 100%;
+    height: 120px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    background: var(--card-bg, #111111);
+}
+
+.card-visual i,
+.card-visual img {
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+}
+
+.card-visual i {
+    font-size: 50px;
+    color: var(--icon-color, #555555);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover .card-visual {
+    border-radius: 20px;
+}
+
+.card:hover .card-visual i {
+    transform: scale(1.15);
+}
+
+/* ============================================
+   CARD TEXT BLOCK (LOWER)
+   ============================================ */
+
+.card-text {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.card-text h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+}
+
+.card-text p {
+    font-size: 14px;
+    color: #888888;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.card:hover .card-text h3 {
+    color: #E0E0E0;
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 768px) {
+    .container {
+        padding: 40px 24px;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .header h1 {
+        font-size: 32px;
+    }
+
+    .header p {
+        font-size: 14px;
+    }
+
+    .card-text h3 {
+        font-size: 16px;
+    }
+
+    .card-text p {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 32px 16px;
+    }
+
+    .header {
+        flex-direction: column;
+        margin-bottom: 40px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+
+    .links-grid {
+        gap: 24px;
+    }
+
+
+    .card-text {
+        margin-top: 12px;
+    }
+}
+
+/* ============================================
+   SMOOTH SCROLLING & PERFORMANCE
+   ============================================ */
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
